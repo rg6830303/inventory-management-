@@ -442,3 +442,6 @@ grant execute on function public.post_transaction(public.txn_type, jsonb, text, 
 grant execute on function public.run_stage(uuid, numeric, numeric, uuid, jsonb, text, text) to authenticated;
 grant execute on function public.reverse_transaction(uuid, text) to authenticated;
 grant execute on function public.on_hand(uuid, uuid) to authenticated;
+revoke all on function public.on_hand(uuid, uuid) from public, anon;
+revoke all on function public._require_user() from public, anon;
+grant execute on function public._require_user() to authenticated;
