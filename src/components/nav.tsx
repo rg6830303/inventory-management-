@@ -13,9 +13,11 @@ const LINKS = [
   { href: "/transactions", label: "Stock ledger", icon: "☰" },
   { href: "/locations", label: "Locations / buckets", icon: "▣" },
   { href: "/settings", label: "Settings", icon: "⚙" },
+  { href: "/users", label: "Users", icon: "👤", admin: true },
+  { href: "/account", label: "My account", icon: "◉" },
 ];
 
-export function Nav({ onNavigate }: { onNavigate?: () => void }) {
+export function Nav({ isAdmin = false, onNavigate }: { isAdmin?: boolean; onNavigate?: () => void }) {
   const path = usePathname();
   const active = (href: string) =>
     href === "/"
@@ -25,7 +27,7 @@ export function Nav({ onNavigate }: { onNavigate?: () => void }) {
         : path === href || path.startsWith(href + "/");
   return (
     <nav className="space-y-0.5">
-      {LINKS.map((l) => (
+      {LINKS.filter((l) => !l.admin || isAdmin).map((l) => (
         <Link
           key={l.href}
           href={l.href}
@@ -45,12 +47,12 @@ export function Nav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <details className="group lg:hidden">
       <summary className="btn-secondary btn-sm cursor-pointer list-none">Menu</summary>
       <div className="absolute inset-x-0 top-14 z-40 bg-slate-900 p-3 shadow-xl">
-        <Nav />
+        <Nav isAdmin={isAdmin} />
       </div>
     </details>
   );

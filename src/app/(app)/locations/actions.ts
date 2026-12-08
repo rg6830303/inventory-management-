@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { errMsg } from "@/lib/format";
 import type { ActionState } from "@/lib/types";
+import { getSessionMember } from "@/lib/auth";
 
 export async function saveLocation(_: ActionState, fd: FormData): Promise<ActionState> {
   const id = String(fd.get("id") ?? "");
@@ -32,6 +33,8 @@ export async function deleteLocation(_: ActionState, fd: FormData): Promise<Acti
 }
 
 export async function saveSettings(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { member } = await getSessionMember();
+  if (member?.role !== "admin") return { error: "Only admins can change settings." };
   const sb = await createClient();
   const { error } = await sb
     .from("app_settings")

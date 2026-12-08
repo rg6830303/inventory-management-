@@ -36,6 +36,8 @@ ledger stays auditable.
 - Material requirement planner: "to make 1000 units I need…" with shortages
 - "Max possible now" for each process based on bucket and store stock
 - Per-item history, where it's stored, and which processes use it
+- **Invite-only logins**: no public sign-up. Admins create staff/admin accounts on the Users page;
+  only accounts listed in `members` get any data access (even a direct Supabase sign-up API call gets nothing)
 - Email/password auth with Supabase; Row Level Security on every table; stock writes only through
   `SECURITY DEFINER` Postgres functions (`post_transaction`, `run_stage`, `reverse_transaction`)
   serialized with an advisory lock
@@ -47,8 +49,10 @@ ledger stays auditable.
 2. In **SQL Editor**, run `supabase/migrations/20261208000000_init.sql`.
 3. Optional demo data: run `supabase/seed.sql` (Banyan Underwear line with opening stock).
    Or use the CLI: `supabase link --project-ref <ref> && supabase db push`.
-4. **Authentication → Sign In / Providers**: keep Email enabled. For an internal tool, turn off
-   "Allow new users to sign up" once your team has accounts (and set `NEXT_PUBLIC_ALLOW_SIGNUP=false`).
+4. Run `supabase/migrations/20261208010000_members.sql`, then create the first admin: create a user in
+   **Authentication → Users** and run
+   `insert into public.members(user_id, email, role) select id, email, 'admin' from auth.users where email = '<you>';`
+   Optionally also turn off "Allow new users to sign up" in **Authentication → Sign In / Providers**.
 5. **Authentication → URL Configuration**: set Site URL to your Vercel domain.
 
 ### 2. Local development
@@ -61,7 +65,7 @@ npm run dev
 ### 3. Deploy to Vercel
 1. Import the GitHub repo in Vercel (framework preset: Next.js, production branch: `main`).
 2. Add environment variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-   (optionally `NEXT_PUBLIC_ALLOW_SIGNUP`, `NEXT_PUBLIC_CURRENCY`) for Production and Preview.
+   and `SUPABASE_SECRET_KEY` (server-only, for the Users page); optionally `NEXT_PUBLIC_CURRENCY`.
 3. Deploy. Without the variables, the app shows a `/setup` page instead of failing.
 
 ## Project layout

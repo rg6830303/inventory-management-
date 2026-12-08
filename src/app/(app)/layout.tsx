@@ -1,11 +1,28 @@
 import { Nav, MobileNav } from "@/components/nav";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionMember } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const sb = await createClient();
-  const [{ data }, settings] = await Promise.all([sb.auth.getClaims(), getSettings()]);
-  const email = (data?.claims?.email as string | undefined) ?? "";
+  const { email: sessionEmail, member } = await getSessionMember();
+  const email = sessionEmail ?? "";
+  if (!member) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-4">
+        <div className="card max-w-sm p-6 text-center">
+          <h1 className="text-lg font-semibold">No access</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            {email || "This account"} is not authorised for this system. Ask an administrator to create a login for
+            you.
+          </p>
+          <form action="/auth/signout" method="post" className="mt-4">
+            <button className="btn-primary">Sign out</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+  const settings = await getSettings();
+  const isAdmin = member.role === "admin";
 
   return (
     <div className="min-h-screen lg:pl-64">
@@ -19,7 +36,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <div className="text-xs text-slate-400">Factory Inventory</div>
           </div>
         </div>
-        <Nav />
+        <Nav isAdmin={isAdmin} />
         <div className="mt-auto border-t border-slate-800 pt-4">
           <div className="truncate px-2 text-xs text-slate-400">{email}</div>
           <form action="/auth/signout" method="post" className="mt-2 px-2">
@@ -30,7 +47,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
         <span className="font-semibold">{settings.company_name}</span>
         <div className="flex items-center gap-2">
-          <MobileNav />
+          <MobileNav isAdmin={isAdmin} />
           <form action="/auth/signout" method="post">
             <button className="btn-secondary btn-sm">Sign out</button>
           </form>

@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <h1 className="text-xl font-semibold">Factory Inventory</h1>
           <p className="text-sm text-slate-500">Raw materials → processes → finished goods</p>
         </div>
-        <LoginForm next={next} allowSignup={process.env.NEXT_PUBLIC_ALLOW_SIGNUP !== "false"} />
+        <LoginForm next={next} />
       </div>
     </main>
   );

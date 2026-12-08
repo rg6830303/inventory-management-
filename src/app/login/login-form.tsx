@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
-import { signIn, signUp } from "./actions";
+import { signIn } from "./actions";
 
-export function LoginForm({ next, allowSignup }: { next: string; allowSignup: boolean }) {
-  const [mode, setMode] = useState<"in" | "up">("in");
+export function LoginForm({ next }: { next: string }) {
   return (
     <div className="space-y-4">
-      <ActionForm key={mode} action={mode === "in" ? signIn : signUp}>
+      <ActionForm action={signIn}>
         <input type="hidden" name="next" value={next} />
         <label className="block">
           <span className="label">Email</span>
@@ -16,31 +14,15 @@ export function LoginForm({ next, allowSignup }: { next: string; allowSignup: bo
         </label>
         <label className="block">
           <span className="label">Password</span>
-          <input
-            className="input"
-            name="password"
-            type="password"
-            autoComplete={mode === "in" ? "current-password" : "new-password"}
-            required
-            minLength={mode === "up" ? 8 : undefined}
-          />
+          <input className="input" name="password" type="password" autoComplete="current-password" required />
         </label>
-        <SubmitButton className="btn-primary w-full" pendingText="Please wait…">
-          {mode === "in" ? "Sign in" : "Create account"}
+        <SubmitButton className="btn-primary w-full" pendingText="Signing in…">
+          Sign in
         </SubmitButton>
       </ActionForm>
-      {allowSignup && (
-        <p className="text-center text-sm text-slate-500">
-          {mode === "in" ? "No account yet? " : "Already registered? "}
-          <button
-            type="button"
-            className="font-medium text-indigo-600 hover:underline"
-            onClick={() => setMode(mode === "in" ? "up" : "in")}
-          >
-            {mode === "in" ? "Create one" : "Sign in"}
-          </button>
-        </p>
-      )}
+      <p className="text-center text-xs text-slate-500">
+        Access is by invitation. Ask your administrator for a login.
+      </p>
     </div>
   );
 }
